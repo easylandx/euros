@@ -40,10 +40,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none
 #cap{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:46%;box-sizing:border-box;padding:7px 18px;border-radius:14px;background:#06235ce6;color:#fff;text-align:center;font:13px/1.35 -apple-system,system-ui,sans-serif;pointer-events:none}
 #cap b{display:block;font-size:15px;color:#fc0}
 #ov{z-index:2}
+#bar{position:absolute;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:12px}
+#bar button{position:static;transform:none;width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;border:2px solid #fc0;background:#039;color:#fc0;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 10px #0008}
+#bar #fav{font:24px/1 -apple-system,system-ui,sans-serif}#bar #fav.on{background:#fc0;color:#c4163c}
 </style></head><body>
 <div id="stage"><div id="track"></div>
-<button id="info" aria-label="About these banknotes">i</button>
-<button id="lang"></button>
+<div id="bar"><button id="fav">♡</button><button id="info" aria-label="About these banknotes">i</button>
+<button id="lang"></button><button id="share"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 12v8h14v-8"/></svg></button></div>
 <div id="cap" aria-live="polite"></div>
 <div id="ov" hidden><div id="box" role="dialog" aria-modal="true" aria-labelledby="h">
 <div id="txt"></div></div></div></div>
@@ -64,7 +67,21 @@ s:'Las imágenes de esta app son ilustraciones del concepto generadas con IA. No
 let lg;try{lg=localStorage.getItem('euros-lang')}catch(e){}
 if(!L[lg])lg=/^es/i.test(navigator.language)?'es':'en';
 const $=id=>document.getElementById(id);
-function cap(){const c=L[lg].c[i];$('cap').innerHTML='<b>'+c[0]+'</b>'+c[1]}
+const U='https://easylandx.github.io/euros/',V=[5,10,20,50,100,200];
+let fav=-1;try{const v=localStorage.getItem('euros-fav');if(v!==null)fav=+v}catch(e){}
+const q=+new URLSearchParams(location.search).get('n');
+i=q>=1&&q<=D.length?q-1:(D[fav]?fav:0);
+let file=null;
+function extra(){const es=lg=='es',on=i===fav,b=$('fav');b.textContent=on?'♥':'♡';b.className=on?'on':'';b.setAttribute('aria-pressed',on);
+b.setAttribute('aria-label',es?'Favorito':'Favourite');$('share').setAttribute('aria-label',es?'Compartir':'Share');
+const n=i;if(!file||file.n!==n){file=null;fetch(D[n]).then(r=>r.blob()).then(x=>{if(n===i)file={n,f:new File([x],'euro-'+V[n>>1]+'.jpg',{type:'image/jpeg'})}}).catch(()=>{})}}
+$('fav').onclick=()=>{fav=i===fav?-1:i;try{localStorage.setItem('euros-fav',fav)}catch(e){}extra()};
+$('share').onclick=()=>{const es=lg=='es',v=V[i>>1]+' €',c=L[lg].c[i][0];
+const t=(i===fav?(es?'Mi billete favorito: ':'My favourite note: '):(es?'Mira este billete: ':'Look at this note: '))+v+', '+c+(es?' (ilustración con IA del nuevo diseño) ':' (AI illustration of the new design) ')+U+'?n='+(i+1);
+const wa=()=>location.href='https://wa.me/?text='+encodeURIComponent(t);
+const d={text:t};if(file&&file.n===i&&navigator.canShare&&navigator.canShare({files:[file.f]}))d.files=[file.f];
+if(navigator.share)navigator.share(d).catch(e=>{if(e.name!=='AbortError')wa()});else wa()};
+function cap(){const c=L[lg].c[i];$('cap').innerHTML='<b>'+c[0]+'</b>'+c[1];extra()}
 function paint(){const t=L[lg];document.documentElement.lang=lg;$('lang').textContent=t.btn;$('lang').setAttribute('aria-label',lg=='es'?'Switch to English':'Cambiar a español');
 $('info').setAttribute('aria-label',t.about);$('txt').innerHTML='<h1 id="h">'+t.h+'</h1>'+t.p.map(x=>'<p>'+x+'</p>').join('')+'<p><small>'+t.s+'</small></p>';cap()}
 $('lang').onclick=()=>{lg=lg=='es'?'en':'es';try{localStorage.setItem('euros-lang',lg)}catch(e){}paint()};
@@ -87,4 +104,5 @@ addEventListener('pointerup',end);addEventListener('pointercancel',end);
 addEventListener('keydown',e=>{if(e.key=='Escape')ov.hidden=true;if(!ov.hidden)return;if(e.key=='ArrowRight')step(1);if(e.key=='ArrowLeft')step(-1)});
 addEventListener('resize',()=>go(false));
 document.addEventListener('touchmove',e=>{if(!e.target.closest('#box'))e.preventDefault()},{passive:false});
+go(false);
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script></body></html>
