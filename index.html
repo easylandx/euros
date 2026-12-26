@@ -43,11 +43,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none
 #ov{z-index:2}
 #bar{position:absolute;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:12px}
 #bar button{position:static;transform:none;width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;border:2px solid #fc0;background:#039;color:#fc0;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 10px #0008}
-#bar #fav{font:24px/1 -apple-system,system-ui,sans-serif}#bar #fav.on{background:#fc0;color:#c4163c}
+#bar #wa{width:44px;height:44px;box-sizing:border-box;border-radius:50%;border:2px solid #fc0;background:#039;color:#fc0;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px #0008}
 </style></head><body>
 <div id="stage"><div id="track"></div>
-<div id="bar"><button id="fav">♡</button><button id="info" aria-label="About these banknotes">i</button>
-<button id="lang"></button><button id="share"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 12v8h14v-8"/></svg></button></div>
+<div id="bar"><button id="info" aria-label="About these banknotes">i</button>
+<button id="lang"></button><a id="wa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M8.6 7.6c.3-.1.7-.1.9.4l.8 1.9c.1.3-.5 1-.7 1.2.8 1.6 2 2.700 3.6 3.400.3-.3.8-1.100 1.100-1l1.900.9c.3.2.2 1.200-.4 1.800-.7.7-1.800.9-3 .5-2.700-.9-5-3.300-5.700-5.400-.4-1.400.5-3.200 1.500-3.700z"/></svg></a></div>
 <div id="cap" aria-live="polite"></div>
 <div id="ov" hidden><div id="box" role="dialog" aria-modal="true" aria-labelledby="h">
 <div id="txt"></div></div></div></div>
@@ -78,19 +78,14 @@ let lg;try{lg=localStorage.getItem('euros-lang')}catch(e){}
 if(!L[lg])lg=/^es/i.test(navigator.language)?'es':'en';
 const $=id=>document.getElementById(id);
 const U='https://easylandx.github.io/euros/',V=[5,10,20,50,100,200];
-let fav=-1;try{const v=localStorage.getItem('euros-fav');if(v!==null)fav=+v}catch(e){}
 const q=+new URLSearchParams(location.search).get('n');
-i=q>=1&&q<=D.length?q-1:(D[fav]?fav:0);
-let file=null;
-function extra(){const es=lg=='es',on=i===fav,b=$('fav');b.textContent=on?'♥':'♡';b.className=on?'on':'';b.setAttribute('aria-pressed',on);
-b.setAttribute('aria-label',es?'Favorito':'Favourite');$('share').setAttribute('aria-label',es?'Compartir':'Share');
-const n=i;if(!file||file.n!==n){file=null;fetch(D[n]).then(r=>r.blob()).then(x=>{if(n===i)file={n,f:new File([x],'euro-'+V[n>>1]+'.jpg',{type:'image/jpeg'})}}).catch(()=>{})}}
-$('fav').onclick=()=>{fav=i===fav?-1:i;try{localStorage.setItem('euros-fav',fav)}catch(e){}extra()};
-$('share').onclick=()=>{const es=lg=='es',v=V[i>>1]+' €',c=L[lg].c[i][0];
-const t=(i===fav?(es?'Mi billete favorito: ':'My favourite note: '):(es?'Mira este billete: ':'Look at this note: '))+v+', '+c+(es?' (ilustración con IA del nuevo diseño) ':' (AI illustration of the new design) ')+U+'?n='+(i+1);
-const wa=()=>location.href='https://wa.me/?text='+encodeURIComponent(t);
-const d={text:t};if(file&&file.n===i&&navigator.canShare&&navigator.canShare({files:[file.f]}))d.files=[file.f];
-if(navigator.share)navigator.share(d).catch(e=>{if(e.name!=='AbortError')wa()});else wa()};
+i=q>=1&&q<=D.length?q-1:0;
+/* WhatsApp button: the link to s/N.html shows the picture of the note in the chat */
+const phone=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
+app=navigator.standalone===true||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
+function extra(){const es=lg=='es',a=$('wa'),t=V[i>>1]+' € · '+L[lg].c[i][0]+(es?' (ilustración con IA) ':' (AI illustration) ')+U+'s/'+(i+1)+'.html';
+a.href=(!phone?'https://web.whatsapp.com/send?text=':app?'whatsapp://send?text=':'https://wa.me/?text=')+encodeURIComponent(t);
+if(phone)a.removeAttribute('target');a.setAttribute('aria-label',es?'Enviar por WhatsApp':'Send on WhatsApp')}
 function cap(){if(typeof light==='function'&&!raf)raf=requestAnimationFrame(draw);const c=L[lg].c[i];$('cap').innerHTML='<b>'+c[0]+'</b>'+c[1];extra()}
 function paint(){const t=L[lg];document.documentElement.lang=lg;$('lang').textContent=t.btn;$('lang').setAttribute('aria-label',lg=='es'?'Switch to English':'Cambiar a español');
 $('info').setAttribute('aria-label',t.about);$('txt').innerHTML='<h1 id="h">'+t.h+'</h1>'+t.p.map(x=>'<p>'+x+'</p>').join('')+'<p><small>'+t.s+'</small></p>';cap()}
@@ -103,7 +98,7 @@ function step(d){i=Math.max(0,Math.min(D.length-1,i+d));dx=0;go(true);cap()}
 const ov=document.getElementById('ov'),ib=document.getElementById('info');
 ib.onclick=()=>ov.hidden=false;
 ov.onclick=e=>{if(e.target===ov)ov.hidden=true};
-addEventListener('pointerdown',e=>{if(!e.isPrimary||!ov.hidden||e.target.closest('button'))return;x0=pos(e);t0=Date.now();dx=0});
+addEventListener('pointerdown',e=>{if(!e.isPrimary||!ov.hidden||e.target.closest('button,a'))return;x0=pos(e);t0=Date.now();dx=0});
 addEventListener('pointermove',e=>{if(x0===null||!e.isPrimary)return;dx=pos(e)-x0;if((i==0&&dx>0)||(i==D.length-1&&dx<0))dx/=3;go(false)});
 function end(e){if(x0===null||!e.isPrimary)return;x0=null;
 const fast=Date.now()-t0<300&&Math.abs(dx)>30;
@@ -136,7 +131,9 @@ function startMotion(){if(motion||!window.DeviceOrientationEvent)return;const D=
 if(D.requestPermission){D.requestPermission().then(r=>{if(r==='granted'&&!motion){motion=true;addEventListener('deviceorientation',tilt)}}).catch(()=>{})}
 else{motion=true;addEventListener('deviceorientation',tilt)}}
 if(window.DeviceOrientationEvent&&!DeviceOrientationEvent.requestPermission)startMotion();
-addEventListener('click',startMotion);addEventListener('touchend',startMotion);
+/* never ask for motion access on the WhatsApp button */
+const ask=e=>{if(!e.target.closest('#wa'))startMotion()};
+addEventListener('click',ask);addEventListener('touchend',ask);
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse')light(pos(e)/st.clientWidth*2-1)});
 light(-.25);
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script></body></html>
