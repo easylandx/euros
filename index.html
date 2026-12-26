@@ -31,34 +31,52 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none
 .s .bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(28px) brightness(.6)}
 .s img{position:relative;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
 .fill img{object-fit:cover}
-#info{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:44px;height:44px;border-radius:50%;border:2px solid #fc0;background:#039;color:#fc0;font:italic 700 24px Georgia,serif;cursor:pointer;box-shadow:0 2px 10px #0008}
+#info{position:absolute;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(calc(-100% - 6px));width:44px;height:44px;border-radius:50%;border:2px solid #fc0;background:#039;color:#fc0;font:italic 700 24px Georgia,serif;cursor:pointer;box-shadow:0 2px 10px #0008}
 #ov{position:absolute;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;padding:20px max(48px,env(safe-area-inset-left));box-sizing:border-box}
 #ov[hidden]{display:none}
 #box{background:#fff;color:#14213d;border-radius:14px;max-width:600px;max-height:100%;overflow-y:auto;touch-action:auto;overscroll-behavior:contain;padding:20px 26px;font:15px/1.45 -apple-system,system-ui,sans-serif}
 #box h1{font-size:19px;color:#039;margin:0 0 8px}#box p{margin:0 0 9px}#box p:last-child{margin:0}#box small{color:#566;font-size:13px}
+#lang{position:absolute;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(6px);height:44px;min-width:56px;border-radius:22px;border:2px solid #fc0;background:#039;color:#fc0;font:700 15px -apple-system,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 10px #0008}
+#cap{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:46%;box-sizing:border-box;padding:7px 18px;border-radius:14px;background:#06235ce6;color:#fff;text-align:center;font:13px/1.35 -apple-system,system-ui,sans-serif;pointer-events:none}
+#cap b{display:block;font-size:15px;color:#fc0}
+#ov{z-index:2}
 </style></head><body>
 <div id="stage"><div id="track"></div>
 <button id="info" aria-label="About these banknotes">i</button>
+<button id="lang"></button>
+<div id="cap" aria-live="polite"></div>
 <div id="ov" hidden><div id="box" role="dialog" aria-modal="true" aria-labelledby="h">
-<h1 id="h">The next euro banknotes</h1>
-<p>On 14 December 2026 the European Central Bank (ECB) selected the theme “Rivers and birds: resilience in diversity”, designed by Atelier Goppel-Toperngpong, for the next series of €5, €10, €20, €50, €100 and €200 notes.</p>
-<p>Each value has two sides: European birds and waterways on the front, European institutions on the back.</p>
-<p>The design will be developed further. The first new notes are expected in the early 2030s, and today’s notes will keep their value.</p>
-<p><small>The pictures in this app are AI-generated illustrations of the concept. They are not the official ECB artwork and not real money.</small></p>
-</div></div></div>
+<div id="txt"></div></div></div></div>
 <script>
 const D=["img/01.jpg", "img/02.jpg", "img/03.jpg", "img/04.jpg", "img/05.jpg", "img/06.jpg", "img/07.jpg", "img/08.jpg", "img/09.jpg", "img/10.jpg", "img/11.jpg", "img/12.jpg"],st=document.getElementById('stage'),tr=document.getElementById('track');
 D.forEach((u,n)=>{const s=document.createElement('div');s.className='s';
 s.innerHTML='<div class="bg"></div><img alt="Note '+(n+1)+'">';s.firstChild.style.backgroundImage='url('+u+')';s.lastChild.src=u;tr.appendChild(s)});
 let i=0,x0=null,dx=0,t0=0,last=0;
+const L={
+en:{btn:'ES',about:'About these banknotes',
+c:[['Wallcreeper','Mountain spring'],['European Parliament','Back of the €5'],['Kingfisher','Waterfall'],['European Commission','Back of the €10'],['Bee-eaters','Riverbank'],['European Central Bank','Back of the €20'],['White stork','Meandering river'],['Court of Justice of the EU','Back of the €50'],['Avocet','River mouth'],['European Council and Council of the EU','Back of the €100'],['Northern gannet','Open sea'],['European Court of Auditors','Back of the €200']],
+h:'The next euro banknotes',p:['On 14 December 2026 the European Central Bank (ECB) selected the theme “Rivers and birds: resilience in diversity”, designed by Atelier Goppel-Toperngpong, for the next series of €5, €10, €20, €50, €100 and €200 notes.','Each value has two sides: European birds and waterways on the front, European institutions on the back.','The design will be developed further. The first new notes are expected in the early 2030s, and today’s notes will keep their value.'],
+s:'The pictures in this app are AI-generated illustrations of the concept. They are not the official ECB artwork and not real money.'},
+es:{btn:'EN',about:'Sobre estos billetes',
+c:[['Treparriscos','Manantial de montaña'],['Parlamento Europeo','Reverso de 5 €'],['Martín pescador','Cascada'],['Comisión Europea','Reverso de 10 €'],['Abejarucos','Ribera del río'],['Banco Central Europeo','Reverso de 20 €'],['Cigüeña blanca','Río con meandros'],['Tribunal de Justicia de la UE','Reverso de 50 €'],['Avoceta','Desembocadura'],['Consejo Europeo y Consejo de la UE','Reverso de 100 €'],['Alcatraz atlántico','Mar abierto'],['Tribunal de Cuentas Europeo','Reverso de 200 €']],
+h:'Los próximos billetes de euro',p:['El 14 de diciembre de 2026, el Banco Central Europeo (BCE) eligió el tema «Ríos y aves», diseñado por Atelier Goppel-Toperngpong, para la próxima serie de billetes de 5, 10, 20, 50, 100 y 200 euros.','Cada valor tiene dos caras: aves y paisajes fluviales de Europa en el anverso e instituciones europeas en el reverso.','El diseño se seguirá desarrollando. Se espera que los primeros billetes lleguen a principios de la década de 2030; los actuales conservarán su valor.'],
+s:'Las imágenes de esta app son ilustraciones del concepto generadas con IA. No son el diseño oficial del BCE ni dinero real.'}};
+let lg;try{lg=localStorage.getItem('euros-lang')}catch(e){}
+if(!L[lg])lg=/^es/i.test(navigator.language)?'es':'en';
+const $=id=>document.getElementById(id);
+function cap(){const c=L[lg].c[i];$('cap').innerHTML='<b>'+c[0]+'</b>'+c[1]}
+function paint(){const t=L[lg];document.documentElement.lang=lg;$('lang').textContent=t.btn;$('lang').setAttribute('aria-label',lg=='es'?'Switch to English':'Cambiar a español');
+$('info').setAttribute('aria-label',t.about);$('txt').innerHTML='<h1 id="h">'+t.h+'</h1>'+t.p.map(x=>'<p>'+x+'</p>').join('')+'<p><small>'+t.s+'</small></p>';cap()}
+$('lang').onclick=()=>{lg=lg=='es'?'en':'es';try{localStorage.setItem('euros-lang',lg)}catch(e){}paint()};
+paint();
 const port=()=>matchMedia('(orientation:portrait)').matches;
 const pos=e=>port()?e.clientY:e.clientX;
 function go(a){tr.style.transition=a?'transform .3s ease-out':'none';tr.style.transform='translateX('+(-i*st.clientWidth+dx)+'px)'}
-function step(d){i=Math.max(0,Math.min(D.length-1,i+d));dx=0;go(true)}
+function step(d){i=Math.max(0,Math.min(D.length-1,i+d));dx=0;go(true);cap()}
 const ov=document.getElementById('ov'),ib=document.getElementById('info');
 ib.onclick=()=>ov.hidden=false;
 ov.onclick=e=>{if(e.target===ov)ov.hidden=true};
-addEventListener('pointerdown',e=>{if(!e.isPrimary||!ov.hidden||e.target===ib)return;x0=pos(e);t0=Date.now();dx=0});
+addEventListener('pointerdown',e=>{if(!e.isPrimary||!ov.hidden||e.target.closest('button'))return;x0=pos(e);t0=Date.now();dx=0});
 addEventListener('pointermove',e=>{if(x0===null||!e.isPrimary)return;dx=pos(e)-x0;if((i==0&&dx>0)||(i==D.length-1&&dx<0))dx/=3;go(false)});
 function end(e){if(x0===null||!e.isPrimary)return;x0=null;
 const fast=Date.now()-t0<300&&Math.abs(dx)>30;
