@@ -31,6 +31,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none
 .s .bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(28px) brightness(.6)}
 .s img{position:relative;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
 .fill img{object-fit:cover}
+.holo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:hard-light}
 #info{position:absolute;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(calc(-100% - 6px));width:44px;height:44px;border-radius:50%;border:2px solid #fc0;background:#039;color:#fc0;font:italic 700 24px Georgia,serif;cursor:pointer;box-shadow:0 2px 10px #0008}
 #ov{position:absolute;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;padding:20px max(48px,env(safe-area-inset-left));box-sizing:border-box}
 #ov[hidden]{display:none}
@@ -52,8 +53,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none
 <div id="txt"></div></div></div></div>
 <script>
 const D=["img/01.jpg", "img/02.jpg", "img/03.jpg", "img/04.jpg", "img/05.jpg", "img/06.jpg", "img/07.jpg", "img/08.jpg", "img/09.jpg", "img/10.jpg", "img/11.jpg", "img/12.jpg"],st=document.getElementById('stage'),tr=document.getElementById('track');
+/* Tilt shine: silver patches of the front sides, in image pixels [width,height,path] */
+const P={"0":[1408,727,"M1225.7 0.0H1300.0V113.2H1225.7ZM1226.3 155.8H1299.5V263.3H1226.3ZM1225.7 306.9H1300.0V417.5H1225.7ZM1225.2 629.9H1300.5V727.0H1225.2ZM1253.3 461.1Q1262.6 451.8 1271.9 461.1L1319.8 508.9Q1329.1 518.2 1319.8 527.6L1271.9 575.4Q1262.6 584.7 1253.3 575.4L1205.5 527.6Q1196.1 518.2 1205.5 508.9Z"],"2":[1344,756,"M1175.4 0.0H1251.6V113.4H1175.4ZM1175.4 161.5H1251.6V278.1H1175.4ZM1175.4 312.1H1251.6V433.1H1175.4ZM1175.4 654.5H1251.6V756.0H1175.4ZM1204.6 482.7Q1213.8 473.6 1222.9 482.7L1270.0 529.8Q1279.1 538.9 1270.0 548.1L1222.9 595.1Q1213.8 604.3 1204.6 595.1L1157.6 548.1Q1148.4 538.9 1157.6 529.8Z"],"4":[1408,704,"M1164.9 0.0H1239.8V107.1H1164.9ZM1164.9 148.8H1239.8V251.4H1164.9ZM1164.9 294.7H1239.8V398.8H1164.9ZM1164.9 609.5H1239.8V704.0H1164.9ZM1192.2 443.3Q1201.6 434.0 1211.0 443.3L1259.1 491.5Q1268.5 500.8 1259.1 510.2L1211.0 558.4Q1201.6 567.7 1192.2 558.4L1144.1 510.2Q1134.7 500.8 1144.1 491.5Z"],"6":[1408,704,"M1233.8 0.0H1314.2V114.1H1233.8ZM1235.3 157.9H1314.2V254.9H1235.3ZM1234.8 298.2H1314.2V407.3H1234.8ZM1233.8 605.9H1314.2V704.0H1233.8ZM1263.8 442.2Q1273.5 432.5 1283.2 442.2L1333.2 492.1Q1342.9 501.9 1333.2 511.6L1283.2 561.5Q1273.5 571.2 1263.8 561.5L1213.8 511.6Q1204.1 501.9 1213.8 492.1Z"],"8":[998,522,"M883.1 0.0H936.8V72.0H883.1ZM884.3 104.0H936.8V177.5H884.3ZM883.9 208.1H936.8V300.5H883.9ZM882.4 454.1H936.8V522.0H882.4ZM903.7 331.8Q910.4 325.1 917.0 331.8L951.4 366.2Q958.1 372.9 951.4 379.5L917.0 413.9Q910.4 420.6 903.7 413.9L869.3 379.5Q862.6 372.9 869.3 366.2Z"],"10":[1005,497,"M895.5 0.0H948.4V75.6H895.5ZM895.5 106.5H948.8V174.7H895.5ZM895.5 205.9H948.1V292.2H895.5ZM896.2 439.1H947.7V497.0H896.2ZM916.4 322.1Q922.5 316.0 928.7 322.1L960.4 353.8Q966.5 360.0 960.4 366.1L928.7 397.8Q922.5 404.0 916.4 397.8L884.7 366.1Q878.5 360.0 884.7 353.8Z"]},shine=[];
+function el(t,a,p){const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function holo(n){const[w,h,d]=P[n],s=el('svg',{class:'holo',viewBox:'0 0 '+w+' '+h,preserveAspectRatio:'xMidYMid meet','aria-hidden':'true'}),defs=el('defs',{},s);
+el('path',{d},el('clipPath',{id:'c'+n},defs));
+const g=el('linearGradient',{id:'g'+n,gradientUnits:'userSpaceOnUse',x1:0,y1:0,x2:h*.24,y2:h*.4},defs);
+[[0,'#7df',0],[.2,'#6cf',.55],[.36,'#c8f',.75],[.5,'#fff',1],[.64,'#fd8',.75],[.8,'#7fb',.55],[1,'#7fb',0]].forEach(([o,c,a])=>el('stop',{offset:o,'stop-color':c,'stop-opacity':a},g));
+el('rect',{x:0,y:0,width:w,height:h,fill:'url(#g'+n+')'},el('g',{'clip-path':'url(#c'+n+')'},s));
+shine[n]={s,g,w,h};return s}
 D.forEach((u,n)=>{const s=document.createElement('div');s.className='s';
-s.innerHTML='<div class="bg"></div><img alt="Note '+(n+1)+'">';s.firstChild.style.backgroundImage='url('+u+')';s.lastChild.src=u;tr.appendChild(s)});
+s.innerHTML='<div class="bg"></div><img alt="Note '+(n+1)+'">';s.firstChild.style.backgroundImage='url('+u+')';s.lastChild.src=u;if(P[n])s.appendChild(holo(n));tr.appendChild(s)});
 let i=0,x0=null,dx=0,t0=0,last=0;
 const L={
 en:{btn:'ES',about:'About these banknotes',
@@ -81,7 +91,7 @@ const t=(i===fav?(es?'Mi billete favorito: ':'My favourite note: '):(es?'Mira es
 const wa=()=>location.href='https://wa.me/?text='+encodeURIComponent(t);
 const d={text:t};if(file&&file.n===i&&navigator.canShare&&navigator.canShare({files:[file.f]}))d.files=[file.f];
 if(navigator.share)navigator.share(d).catch(e=>{if(e.name!=='AbortError')wa()});else wa()};
-function cap(){const c=L[lg].c[i];$('cap').innerHTML='<b>'+c[0]+'</b>'+c[1];extra()}
+function cap(){if(typeof light==='function'&&!raf)raf=requestAnimationFrame(draw);const c=L[lg].c[i];$('cap').innerHTML='<b>'+c[0]+'</b>'+c[1];extra()}
 function paint(){const t=L[lg];document.documentElement.lang=lg;$('lang').textContent=t.btn;$('lang').setAttribute('aria-label',lg=='es'?'Switch to English':'Cambiar a español');
 $('info').setAttribute('aria-label',t.about);$('txt').innerHTML='<h1 id="h">'+t.h+'</h1>'+t.p.map(x=>'<p>'+x+'</p>').join('')+'<p><small>'+t.s+'</small></p>';cap()}
 $('lang').onclick=()=>{lg=lg=='es'?'en':'es';try{localStorage.setItem('euros-lang',lg)}catch(e){}paint()};
@@ -98,11 +108,35 @@ addEventListener('pointermove',e=>{if(x0===null||!e.isPrimary)return;dx=pos(e)-x
 function end(e){if(x0===null||!e.isPrimary)return;x0=null;
 const fast=Date.now()-t0<300&&Math.abs(dx)>30;
 if(Math.abs(dx)>st.clientWidth/5||fast)step(dx<0?1:-1);else{
-if(Math.abs(dx)<8&&e.type=='pointerup'){const n=Date.now();if(n-last<300){st.classList.toggle('fill');last=0}else last=n}
+if(Math.abs(dx)<8&&e.type=='pointerup'){const n=Date.now();if(n-last<300){st.classList.toggle('fill');fit();last=0}else last=n}
 dx=0;go(true)}}
 addEventListener('pointerup',end);addEventListener('pointercancel',end);
 addEventListener('keydown',e=>{if(e.key=='Escape')ov.hidden=true;if(!ov.hidden)return;if(e.key=='ArrowRight')step(1);if(e.key=='ArrowLeft')step(-1)});
 addEventListener('resize',()=>go(false));
 document.addEventListener('touchmove',e=>{if(!e.target.closest('#box'))e.preventDefault()},{passive:false});
 go(false);
+function fit(){const m=st.classList.contains('fill')?'xMidYMid slice':'xMidYMid meet';shine.forEach(o=>o.s.setAttribute('preserveAspectRatio',m))}
+/* p: position of the light, -1 to 1, driven by the gyroscope (or the mouse on a computer) */
+var tp=-.25,p=-.25,raf=0,base=null,motion=false;
+function draw(){p+=(tp-p)*.18;const o=shine[i];
+if(o){const y=(.5+p*.62)*o.h;o.g.setAttribute('gradientTransform','translate('+(o.w*.89-o.h*.12)+' '+(y-o.h*.2)+')')}
+raf=Math.abs(tp-p)>.002?requestAnimationFrame(draw):0}
+function light(v){tp=Math.max(-1,Math.min(1,v));if(!raf)raf=requestAnimationFrame(draw)}
+function tilt(e){if(e.beta===null||e.gamma===null)return;
+const a=(screen.orientation?screen.orientation.angle:window.orientation)||0,r=Math.PI/180,b=e.beta*r,g=e.gamma*r;
+/* gravity on the screen plane: no jumps when the phone passes upright */
+const gx=Math.cos(b)*Math.sin(g),gy=Math.sin(b);
+/* v: along the picture's short side, h: along its long side */
+let v,h;if(port()){v=gx;h=gy}else{v=gy;h=gx;if(a===90){h=gy;v=-gx}else if(a===270||a===-90){h=-gy;v=gx}}
+if(!base)base={v,h,a};else if(base.a!==a)base={v,h,a};
+base.v+=(v-base.v)*.004;base.h+=(h-base.h)*.004;
+light((v-base.v)*2.6+(h-base.h)*1.6)}
+/* iPhone only allows motion after a tap: ask on the first one */
+function startMotion(){if(motion||!window.DeviceOrientationEvent)return;const D=DeviceOrientationEvent;
+if(D.requestPermission){D.requestPermission().then(r=>{if(r==='granted'&&!motion){motion=true;addEventListener('deviceorientation',tilt)}}).catch(()=>{})}
+else{motion=true;addEventListener('deviceorientation',tilt)}}
+if(window.DeviceOrientationEvent&&!DeviceOrientationEvent.requestPermission)startMotion();
+addEventListener('click',startMotion);addEventListener('touchend',startMotion);
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse')light(pos(e)/st.clientWidth*2-1)});
+light(-.25);
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script></body></html>
